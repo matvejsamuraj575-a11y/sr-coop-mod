@@ -1,0 +1,15 @@
+# build outputs
+out/
+buildtools/out/
+
+# downloaded dependencies (fetched by build.sh)
+Libs/
+
+# dotnet
+bin/
+obj/
+*.user
+
+# os junk
+Thumbs.db
+.DS_Store
