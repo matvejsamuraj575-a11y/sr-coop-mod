@@ -36,22 +36,32 @@ if [ ! -f "$LIBS_DIR/BepInEx.dll" ]; then
 fi
 
 # Which UnityEngine assembly names does BepInEx.dll reference?
-NEED_CORE="$(python3 - <<'EOF'
+# This check is ADVISORY ONLY: if dnfile cannot be made available (no network,
+# PEP 668, missing pip), we fall back to 0 — correct for BepInEx 5.4.23.5 —
+# and keep building. A failed check must never fail the build.
+NEED_CORE="$(python3 - <<'EOF' 2>/dev/null || true
+import sys
 try:
+    import subprocess
     import dnfile
 except ImportError:
-    import subprocess, sys
     ok = False
-    for extra in ([], ['--break-system-packages'], ['--user']):
+    for extra in (['--user'], ['--break-system-packages'], ['--user', '--break-system-packages']):
         try:
-            subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q'] + extra + ['dnfile'])
-            ok = True
-            break
+            rc = subprocess.call([sys.executable, '-m', 'pip', 'install', '-q'] + extra + ['dnfile'])
         except Exception:
-            pass
+            rc = -1
+        if rc == 0:
+            try:
+                import dnfile
+                ok = True
+                break
+            except ImportError:
+                continue
     if not ok:
-        raise SystemExit('dnfile unavailable')
-    import dnfile
+        # Advisory check unavailable: assume CoreModule is not referenced.
+        print('0')
+        raise SystemExit(0)
 pe = dnfile.dnPE('Libs/BepInEx/BepInEx.dll')
 names = set()
 tables = pe.net.mdtables
@@ -61,6 +71,10 @@ if tables is not None and tables.AssemblyRef is not None:
 print('1' if 'UnityEngine.CoreModule' in names else '0')
 EOF
 )"
+if [ -z "$NEED_CORE" ]; then
+  echo "[build] note: dnfile check unavailable, assuming CoreModule not referenced"
+  NEED_CORE="0"
+fi
 echo "[build] BepInEx.dll needs CoreModule: $NEED_CORE"
 
 # Compile the UnityEngine stub (small surface only, never shipped).
