@@ -104,7 +104,7 @@ namespace UnityEngine
         public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
         public static Color red { get { return new Color(1f, 0f, 0f); } }
         public static Color green { get { return new Color(0f, 1f, 0f); } }
-                ic static Color blue { get { return new Color(0f, 0f, 1f); } }
+            public static Color blue { get { return new Color(0f, 0f, 1f); } }
         public static Color white { get { return new Color(1f, 1f, 1f); } }
         public static Color black { get { return new Color(0f, 0f, 0f); } }
         public static Color yellow { get { return new Color(1f, 0.92f, 0.016f); } }
