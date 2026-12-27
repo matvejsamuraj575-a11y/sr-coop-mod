@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SRCoop — co-op mod for Slime Rancher (Unity 5.6, Mono, .NET 3.5 scripting).
+    Built against a compile-time UnityEngine stub; never ships game files.
+
+    Reference layout (BepInExDir must contain BepInEx.dll from BepInEx 5.x):
+      ../Libs/BepInEx/BepInEx.dll
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <AssemblyName>SRCoop</AssemblyName>
+    <RootNamespace>SRCoop</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <InformationalVersion>0.1.0</InformationalVersion>
+    <Version>0.1.0</Version>
+    <Optimize>true</Optimize>
+    <DebugType>portable</DebugType>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(MSBuildThisFileDirectory)../Libs/BepInEx</BepInExDir>
+    <StubDir Condition="'$(StubDir)' == ''">$(MSBuildThisFileDirectory)../buildtools/out</StubDir>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Plugin.cs" />
+    <Compile Include="Net.cs" />
+    <Compile Include="Core.cs" />
+    <Compile Include="Avatars.cs" />
+    <Compile Include="TcpTransport.cs" />
+    <Compile Include="NativeSteam.cs" />
+    <Compile Include="Ui.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="UnityEngine">
+      <HintPath>$(StubDir)/UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule" Condition="Exists('$(StubDir)/UnityEngine.CoreModule.dll')">
+      <HintPath>$(StubDir)/UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx">
+      <HintPath>$(BepInExDir)\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
