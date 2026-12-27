@@ -1,0 +1,41 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build SRCoop
+        run: |
+          chmod +x build.sh
+          bash build.sh
+
+      - name: Check artifact
+        run: |
+          test -f out/SRCoop.dll
+          ls -la out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SRCoop
+          path: out/SRCoop.dll
+
+      - name: Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/SRCoop.dll
