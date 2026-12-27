@@ -400,7 +400,6 @@ namespace SRCoop
             catch { return true; }
         }
         }
-
         // ---- callbacks ----
 
         static void OnLobbyCreated(IntPtr p)
